@@ -73,6 +73,20 @@ export interface TranslationStrings {
   titleHintTap: string;
   titleHintHold: string;
   titleReturnToTitle: string;
+  hudRankBtn: string;
+  rankTitle: string;
+  rankSubtitle: string;
+  rankEmpty: string;
+  rankNamePlaceholder: string;
+  rankSaveBtn: string;
+  rankSavedBadge: (rank: number) => string;
+  rankOpenBtn: string;
+  rankClearBtn: string;
+  rankClearConfirm: string;
+  rankCancel: string;
+  rankFilterAll: string;
+  rankDiffShort: Record<'easy' | 'normal' | 'hard' | 'extreme', string>;
+  rankClose: string;
 }
 
 export const translations: Record<Language, TranslationStrings> = {
@@ -156,6 +170,25 @@ export const translations: Record<Language, TranslationStrings> = {
     titleHintTap: 'Tap weevils to swat and release their glowing spirits',
     titleHintHold: 'Hold & drag chili, garlic, kaffir lime leaf to deter bugs (supports 2+ fingers)',
     titleReturnToTitle: 'Title Screen',
+    hudRankBtn: 'Rank',
+    rankTitle: 'Hall of Fame (Rankings)',
+    rankSubtitle: 'Top weevil catchers saved on this device',
+    rankEmpty: 'No rankings yet. Clear the sack and enter your name to claim #1!',
+    rankNamePlaceholder: 'Enter player name...',
+    rankSaveBtn: 'Save Rank',
+    rankSavedBadge: (rank: number) => `Saved at Rank #${rank}!`,
+    rankOpenBtn: 'View Rankings',
+    rankClearBtn: 'Reset Ranks',
+    rankClearConfirm: 'Confirm Clear?',
+    rankCancel: 'Cancel',
+    rankFilterAll: 'All',
+    rankDiffShort: {
+      easy: 'Easy',
+      normal: 'Normal',
+      hard: 'Hard',
+      extreme: 'Extreme',
+    },
+    rankClose: 'Close',
   },
   th: {
     loadingTitle: 'กำลังเทข้าวสารแบบเต็มกระสอบ...',
@@ -237,5 +270,24 @@ export const translations: Record<Language, TranslationStrings> = {
     titleHintTap: 'แตะที่ตัวมอดเพื่อจับและส่งวิญญาณเรืองแสงสู่สุคติ',
     titleHintHold: 'กดค้างที่พริก กระเทียม ใบมะกรูด เพื่อลากย้าย (ใช้นิ้ว 2 นิ้วขึ้นไปพร้อมกันได้)',
     titleReturnToTitle: 'หน้าแรก (Title)',
+    hudRankBtn: 'อันดับ',
+    rankTitle: 'ตารางอันดับนักจับมอด',
+    rankSubtitle: 'บันทึกสถิติและชื่อผู้เล่นไว้บนเครื่องนี้ (ใช้งานออฟไลน์ได้)',
+    rankEmpty: 'ยังไม่มีรายชื่ออันดับ เคลียร์กระสอบแล้วพิมพ์ชื่อเพื่อขึ้นอันดับ 1 ได้เลย!',
+    rankNamePlaceholder: 'พิมพ์ชื่อผู้เล่น...',
+    rankSaveBtn: 'บันทึกอันดับ',
+    rankSavedBadge: (rank: number) => `บันทึกสำเร็จ! อันดับที่ #${rank}`,
+    rankOpenBtn: 'ดูอันดับ',
+    rankClearBtn: 'ล้างอันดับ',
+    rankClearConfirm: 'ยืนยันล้างทั้งหมด?',
+    rankCancel: 'ยกเลิก',
+    rankFilterAll: 'ทั้งหมด',
+    rankDiffShort: {
+      easy: 'ง่าย',
+      normal: 'ปกติ',
+      hard: 'ยาก',
+      extreme: 'ดุเดือด',
+    },
+    rankClose: 'ปิดหน้าต่าง',
   },
 };

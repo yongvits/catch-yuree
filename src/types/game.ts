@@ -97,3 +97,15 @@ export interface DifficultyConfig {
   description: string;
   speedMultiplier: number;
 }
+
+export interface RankEntry {
+  id: string;
+  name: string;
+  difficulty: GameDifficulty;
+  totalWeevils: number;
+  stars: number; // 1..3 stars
+  elapsedTime: number; // Clear time in seconds
+  maxCombo: number;
+  accuracy: number;
+  createdAt: number;
+}

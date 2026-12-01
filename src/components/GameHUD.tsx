@@ -18,6 +18,7 @@ interface GameHUDProps {
   onOpenSettings: () => void;
   onOpenKnowledge: () => void;
   onOpenSprite: () => void;
+  onOpenRank: () => void;
   onOpenTitle?: () => void;
 }
 
@@ -38,6 +39,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onOpenSettings,
   onOpenKnowledge,
   onOpenSprite,
+  onOpenRank,
   onOpenTitle,
 }) => {
   const [clickCount, setClickCount] = useState(0);
@@ -83,7 +85,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
     <>
       {/* Top Left Floating Bar */}
       <div className="absolute top-3 left-3 md:top-4 md:left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
-        {/* Weevil Remaining Counter (Clean - No icon, click 4 times to restore/toggle menu) */}
+        {/* Weevil Remaining Counter (Click 4 times to restore/toggle menu) */}
         <div
           data-hud-zone="true"
           onClick={handleScoreClick}
@@ -98,8 +100,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         >
           <span className="font-bold text-amber-300">{t.hudRemaining}</span>
           <span className="font-black text-white">
-            <span className="text-amber-400 text-sm md:text-base font-mono">{remainingCount}</span> /{' '}
-            <span className="text-zinc-400">{totalCount}</span> {t.hudUnits}
+            <span className="text-amber-400 text-sm md:text-base font-mono tabular-nums">{remainingCount}</span> /{' '}
+            <span className="text-zinc-400 font-mono tabular-nums">{totalCount}</span> {t.hudUnits}
           </span>
           {/* Mini progress bar inside badge */}
           <div className="w-12 h-2 bg-zinc-800 rounded-full overflow-hidden ml-1 border border-zinc-700">
@@ -115,16 +117,16 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           )}
         </div>
 
-        {/* Stopwatch (Clean - Display only, tapping does NOT restore menu) */}
+        {/* Stopwatch (Visible during gameplay) */}
         <div
           data-hud-zone="true"
-          className="bg-black/75 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 pointer-events-auto text-xs md:text-sm font-mono text-amber-200 select-none"
+          className="bg-black/75 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 pointer-events-auto text-xs md:text-sm font-mono tabular-nums text-amber-200 select-none"
         >
           <span className="text-zinc-400 font-sans text-xs">{t.hudTimeLabel}:</span>
           <span className="font-semibold">{formatTime(elapsedTime)}</span>
         </div>
 
-        {/* Combo Indicator (Clean - No icon, shown when UI is visible) */}
+        {/* Combo Indicator (Shown when UI is visible) */}
         {!isInterfaceHidden && combo > 1 && (
           <div
             data-hud-zone="true"
@@ -142,17 +144,26 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 onClick={onOpenTitle}
                 title={t.titleReturnToTitle}
-                className="bg-amber-950/80 hover:bg-amber-900 active:scale-95 border border-amber-400/40 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-bold"
+                className="bg-amber-950/80 hover:bg-amber-900 active:scale-95 border border-amber-400/40 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {t.titleReturnToTitle}
               </button>
             )}
 
+            {/* Rankings / Leaderboard */}
+            <button
+              onClick={onOpenRank}
+              title={t.rankTitle}
+              className="bg-amber-600/90 hover:bg-amber-500 active:scale-95 border border-amber-300/50 px-3 py-1.5 rounded-full shadow-lg text-white transition text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {t.hudRankBtn}
+            </button>
+
             {/* Restart */}
             <button
               onClick={onRestart}
               title={t.hudRestart}
-              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-medium"
+              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.hudRestartBtn}
             </button>
@@ -161,7 +172,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <button
               onClick={onToggleMute}
               title={isMuted ? t.hudUnmute : t.hudMute}
-              className={`bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg transition text-xs font-medium ${
+              className={`bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg transition text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 isMuted ? 'text-zinc-400' : 'text-emerald-300'
               }`}
             >
@@ -172,7 +183,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <button
               onClick={onToggleLanguage}
               title={t.hudLang}
-              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-amber-400/30 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-bold"
+              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-amber-400/30 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
             >
               {language.toUpperCase()}
             </button>
@@ -181,7 +192,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <button
               onClick={onOpenSettings}
               title={t.hudSettings}
-              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-medium"
+              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.hudSettingsBtn}
             </button>
@@ -190,7 +201,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <button
               onClick={onOpenSprite}
               title={language === 'en' ? 'Upload Spritesheet / Character Skins' : 'อัปโหลดรูปภาพตัวมอด / จัดการสกิน'}
-              className="bg-amber-950/80 hover:bg-amber-800/90 active:scale-95 border border-amber-500/50 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-semibold flex items-center gap-1"
+              className="bg-amber-950/80 hover:bg-amber-800/90 active:scale-95 border border-amber-500/50 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{t.hudSpriteBtn}</span>
             </button>
@@ -199,7 +210,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <button
               onClick={onOpenKnowledge}
               title={t.hudKnowledge}
-              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-medium"
+              className="bg-black/75 hover:bg-amber-900/80 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full shadow-lg text-amber-200 hover:text-white transition text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.hudKnowledgeBtn}
             </button>
@@ -208,7 +219,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <button
               onClick={onHideInterface}
               title={t.hudHideBtn}
-              className="bg-amber-950/80 hover:bg-amber-900 active:scale-95 border border-amber-500/40 px-3 py-1.5 rounded-full shadow-lg text-amber-300 hover:text-amber-100 transition text-xs font-semibold"
+              className="bg-amber-950/80 hover:bg-amber-900 active:scale-95 border border-amber-500/40 px-3 py-1.5 rounded-full shadow-lg text-amber-300 hover:text-amber-100 transition text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.hudHideBtn}
             </button>
@@ -216,7 +227,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         )}
       </div>
 
-      {/* Top Right Tip Banner (Clean - No icon, hidden when interface is hidden) */}
+      {/* Top Right Tip Banner (Hidden when interface is hidden) */}
       {!isInterfaceHidden && (
         <div
           data-hud-zone="true"
@@ -228,4 +239,3 @@ export const GameHUD: React.FC<GameHUDProps> = ({
     </>
   );
 };
-

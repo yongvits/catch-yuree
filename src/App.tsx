@@ -5,14 +5,16 @@ import { VictoryModal } from './components/VictoryModal';
 import { SettingsModal } from './components/SettingsModal';
 import { RiceKnowledgeModal } from './components/RiceKnowledgeModal';
 import { SpriteModal } from './components/SpriteModal';
+import { RankModal } from './components/RankModal';
 import { TitleScreen } from './components/TitleScreen';
-import { GameDifficulty, DifficultyConfig } from './types/game';
+import { GameDifficulty, DifficultyConfig, RankEntry } from './types/game';
 import { soundManager } from './audio/soundManager';
 import { translations, Language } from './i18n/translations';
 import { spriteEngine } from './utils/spriteEngine';
 import { Upload } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { subscribeOfflineReady } from './utils/pwaRegistration';
+import { loadRankEntries, saveRankEntry, clearAllRankEntries } from './utils/rankStorage';
 
 const DIFFICULTY_ORDER: GameDifficulty[] = ['easy', 'normal', 'hard', 'extreme'];
 
@@ -69,6 +71,11 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showKnowledge, setShowKnowledge] = useState(false);
   const [showSpriteModal, setShowSpriteModal] = useState(false);
+  const [showRankModal, setShowRankModal] = useState(false);
+
+  // Leaderboard / Rank State (offline-ready via localStorage)
+  const [rankEntries, setRankEntries] = useState<RankEntry[]>(() => loadRankEntries());
+  const [savedRankInfo, setSavedRankInfo] = useState<{ rank: number; entryId: string } | null>(null);
 
   // Drag & drop indicator
   const [isWindowDragging, setIsWindowDragging] = useState(false);
@@ -195,7 +202,7 @@ export default function App() {
 
   // Timer interval
   useEffect(() => {
-    if (isPlaying && !showVictory && !showSettings && !showKnowledge && !showSpriteModal) {
+    if (isPlaying && !showVictory && !showSettings && !showKnowledge && !showSpriteModal && !showRankModal) {
       const startTimestamp = performance.now() - elapsedTime * 1000;
       timerRef.current = window.setInterval(() => {
         const sec = (performance.now() - startTimestamp) / 1000;
@@ -208,12 +215,14 @@ export default function App() {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPlaying, showTitleScreen, showVictory, showSettings, showKnowledge, showSpriteModal, elapsedTime]);
+  }, [isPlaying, showTitleScreen, showVictory, showSettings, showKnowledge, showSpriteModal, showRankModal, elapsedTime]);
 
   // Start game from Title Screen
   const handleStartGame = useCallback(() => {
     setShowTitleScreen(false);
     setShowVictory(false);
+    setShowRankModal(false);
+    setSavedRankInfo(null);
     setElapsedTime(0);
     setIsPlaying(true);
     setGameKey((k) => k + 1);
@@ -227,6 +236,8 @@ export default function App() {
     setShowSettings(false);
     setShowKnowledge(false);
     setShowSpriteModal(false);
+    setShowRankModal(false);
+    setSavedRankInfo(null);
   }, []);
 
   // Restart game
@@ -234,6 +245,8 @@ export default function App() {
     const count = difficulties[difficulty].count;
     setShowTitleScreen(false);
     setShowVictory(false);
+    setShowRankModal(false);
+    setSavedRankInfo(null);
     setRemainingCount(count);
     setTotalCount(count);
     setCombo(0);
@@ -246,6 +259,9 @@ export default function App() {
   const handleSelectDifficulty = (newDiff: GameDifficulty) => {
     setDifficulty(newDiff);
     setShowSettings(false);
+    setShowVictory(false);
+    setShowRankModal(false);
+    setSavedRankInfo(null);
     const count = difficulties[newDiff].count;
     setRemainingCount(count);
     setTotalCount(count);
@@ -305,10 +321,35 @@ export default function App() {
         return updated;
       });
 
+      setSavedRankInfo(null);
       setShowVictory(true);
     },
     [difficulty]
   );
+
+  // Save player score to offline leaderboard
+  const handleSaveRank = useCallback(
+    (playerName: string, stars: number) => {
+      const { entries, savedEntry, rankInDifficulty } = saveRankEntry({
+        name: playerName,
+        difficulty,
+        totalWeevils: difficulties[difficulty].count,
+        stars,
+        elapsedTime: victoryStats.elapsed,
+        maxCombo: victoryStats.maxCombo,
+        accuracy: victoryStats.accuracy,
+      });
+      setRankEntries(entries);
+      setSavedRankInfo({ rank: rankInDifficulty, entryId: savedEntry.id });
+    },
+    [difficulty, difficulties, victoryStats]
+  );
+
+  const handleClearRanks = useCallback(() => {
+    clearAllRankEntries();
+    setRankEntries([]);
+    setSavedRankInfo(null);
+  }, []);
 
   // Next difficulty
   const currentDiffIndex = DIFFICULTY_ORDER.indexOf(difficulty);
@@ -363,7 +404,7 @@ export default function App() {
           language={language}
           ascendedText={t.canvasAscended}
           comboPrefix={t.canvasCombo}
-          isPaused={showSettings || showKnowledge || showSpriteModal}
+          isPaused={showSettings || showKnowledge || showSpriteModal || showRankModal}
           onCountChange={handleCountChange}
           onVictory={handleVictory}
           onHit={handleHit}
@@ -390,6 +431,7 @@ export default function App() {
           onOpenSettings={() => setShowSettings(true)}
           onOpenKnowledge={() => setShowKnowledge(true)}
           onOpenSprite={() => setShowSpriteModal(true)}
+          onOpenRank={() => setShowRankModal(true)}
           onOpenTitle={handleOpenTitle}
         />
       )}
@@ -406,7 +448,7 @@ export default function App() {
         </>
       )}
 
-      {/* Victory Modal */}
+      {/* Victory Modal (Classic 3-Star + Player Name & Rank Save) */}
       <VictoryModal
         isOpen={showVictory}
         totalWeevils={difficulties[difficulty].count}
@@ -415,10 +457,24 @@ export default function App() {
         accuracy={victoryStats.accuracy}
         bestTime={bestRecords[difficulty]}
         t={t}
+        savedRankPosition={savedRankInfo ? savedRankInfo.rank : null}
+        onSaveRank={handleSaveRank}
+        onOpenRankModal={() => setShowRankModal(true)}
         onPlayAgain={handleRestart}
         onNextDifficulty={handleNextDifficulty}
         hasNextDifficulty={hasNextDifficulty}
         onOpenTitle={handleOpenTitle}
+      />
+
+      {/* Leaderboard / Rankings Modal */}
+      <RankModal
+        isOpen={showRankModal}
+        entries={rankEntries}
+        activeDifficulty={difficulty}
+        highlightEntryId={savedRankInfo?.entryId ?? null}
+        t={t}
+        onClearAll={handleClearRanks}
+        onClose={() => setShowRankModal(false)}
       />
 
       {/* Settings & Difficulty Modal */}
