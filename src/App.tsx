@@ -17,6 +17,8 @@ import { subscribeOfflineReady } from './utils/pwaRegistration';
 import { loadRankEntries, saveRankEntry, clearAllRankEntries } from './utils/rankStorage';
 
 const DIFFICULTY_ORDER: GameDifficulty[] = ['easy', 'normal', 'hard', 'extreme'];
+const INITIAL_DIFFICULTY: GameDifficulty = 'normal';
+const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes without interaction returns to Title Screen
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('en');
@@ -219,14 +221,18 @@ export default function App() {
 
   // Start game from Title Screen
   const handleStartGame = useCallback(() => {
+    const count = difficulties[difficulty].count;
     setShowTitleScreen(false);
     setShowVictory(false);
     setShowRankModal(false);
     setSavedRankInfo(null);
+    setRemainingCount(count);
+    setTotalCount(count);
+    setCombo(0);
     setElapsedTime(0);
     setIsPlaying(true);
     setGameKey((k) => k + 1);
-  }, []);
+  }, [difficulty, difficulties]);
 
   // Return to Title Screen
   const handleOpenTitle = useCallback(() => {
@@ -240,7 +246,64 @@ export default function App() {
     setSavedRankInfo(null);
   }, []);
 
-  // Restart game
+  // Auto-return to Title Screen after 5 minutes of no user interaction
+  const lastActivityRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    if (showTitleScreen) return;
+
+    lastActivityRef.current = Date.now();
+
+    const markActivity = () => {
+      lastActivityRef.current = Date.now();
+    };
+
+    const returnToTitleIfIdle = () => {
+      if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+        const level1Count = difficulties[INITIAL_DIFFICULTY].count;
+        setDifficulty(INITIAL_DIFFICULTY);
+        setRemainingCount(level1Count);
+        setTotalCount(level1Count);
+        setCombo(0);
+        setElapsedTime(0);
+        handleOpenTitle();
+      }
+    };
+
+    const activityEvents: (keyof WindowEventMap)[] = [
+      'pointerdown',
+      'pointermove',
+      'touchstart',
+      'touchmove',
+      'mousedown',
+      'keydown',
+      'wheel',
+      'input',
+    ];
+
+    activityEvents.forEach((evt) => {
+      window.addEventListener(evt, markActivity, { passive: true, capture: true });
+    });
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        returnToTitleIfIdle();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const idleCheckInterval = window.setInterval(returnToTitleIfIdle, 5000);
+
+    return () => {
+      activityEvents.forEach((evt) => {
+        window.removeEventListener(evt, markActivity, { capture: true });
+      });
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      clearInterval(idleCheckInterval);
+    };
+  }, [showTitleScreen, difficulties, handleOpenTitle]);
+
+  // Restart current level (used by HUD Restart)
   const handleRestart = useCallback(() => {
     const count = difficulties[difficulty].count;
     setShowTitleScreen(false);
@@ -254,6 +317,22 @@ export default function App() {
     setIsPlaying(true);
     setGameKey((k) => k + 1);
   }, [difficulty, difficulties]);
+
+  // Play Again from Level 1 (resets difficulty back to Level 1)
+  const handlePlayAgainLevel1 = useCallback(() => {
+    const count = difficulties[INITIAL_DIFFICULTY].count;
+    setDifficulty(INITIAL_DIFFICULTY);
+    setShowTitleScreen(false);
+    setShowVictory(false);
+    setShowRankModal(false);
+    setSavedRankInfo(null);
+    setRemainingCount(count);
+    setTotalCount(count);
+    setCombo(0);
+    setElapsedTime(0);
+    setIsPlaying(true);
+    setGameKey((k) => k + 1);
+  }, [difficulties]);
 
   // Difficulty change
   const handleSelectDifficulty = (newDiff: GameDifficulty) => {
@@ -460,7 +539,7 @@ export default function App() {
         savedRankPosition={savedRankInfo ? savedRankInfo.rank : null}
         onSaveRank={handleSaveRank}
         onOpenRankModal={() => setShowRankModal(true)}
-        onPlayAgain={handleRestart}
+        onPlayAgain={handlePlayAgainLevel1}
         onNextDifficulty={handleNextDifficulty}
         hasNextDifficulty={hasNextDifficulty}
         onOpenTitle={handleOpenTitle}

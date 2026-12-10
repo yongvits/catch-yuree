@@ -187,13 +187,13 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
           )}
         </div>
 
-        {/* Classic Action Buttons */}
-        <div className="mt-4 flex flex-col sm:flex-row gap-2">
+        {/* Action Buttons */}
+        <div className="mt-4 flex flex-col gap-2">
           {onOpenTitle && (
             <button
               type="button"
               onClick={onOpenTitle}
-              className="flex-1 min-h-[44px] flex items-center justify-center bg-black/60 hover:bg-zinc-800 font-bold py-2.5 px-3 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-amber-200 border border-white/20 whitespace-nowrap cursor-pointer"
+              className="w-full min-h-[44px] flex items-center justify-center bg-black/60 hover:bg-zinc-800 font-bold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-amber-200 border border-white/20 whitespace-nowrap cursor-pointer"
             >
               <span>{t.titleReturnToTitle}</span>
             </button>
@@ -202,7 +202,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
           <button
             type="button"
             onClick={onPlayAgain}
-            className="flex-1 min-h-[44px] flex items-center justify-center bg-gradient-to-r from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 font-bold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-white border border-amber-400/30 whitespace-nowrap cursor-pointer"
+            className="w-full min-h-[44px] flex items-center justify-center bg-gradient-to-r from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 font-bold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-white border border-amber-400/30 whitespace-nowrap cursor-pointer"
           >
             <span>{t.victoryPlayAgain}</span>
           </button>
@@ -211,7 +211,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
             <button
               type="button"
               onClick={onNextDifficulty}
-              className="flex-1 min-h-[44px] flex items-center justify-center bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 font-bold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-white border border-emerald-400/30 whitespace-nowrap cursor-pointer"
+              className="w-full min-h-[44px] flex items-center justify-center bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 font-bold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-white border border-emerald-400/30 whitespace-nowrap cursor-pointer"
             >
               <span>{t.victoryNextDiff}</span>
             </button>
