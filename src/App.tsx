@@ -18,6 +18,12 @@ import { loadRankEntries, saveRankEntry, clearAllRankEntries } from './utils/ran
 
 const DIFFICULTY_ORDER: GameDifficulty[] = ['easy', 'normal', 'hard', 'extreme'];
 const INITIAL_DIFFICULTY: GameDifficulty = 'normal';
+const LEVEL_NUMBER_MAP: Record<GameDifficulty, number> = {
+  easy: 0,
+  normal: 1,
+  hard: 2,
+  extreme: 3,
+};
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes without interaction returns to Title Screen
 
 export default function App() {
@@ -433,6 +439,9 @@ export default function App() {
   // Next difficulty
   const currentDiffIndex = DIFFICULTY_ORDER.indexOf(difficulty);
   const hasNextDifficulty = currentDiffIndex < DIFFICULTY_ORDER.length - 1;
+  const nextLevelNumber = hasNextDifficulty
+    ? LEVEL_NUMBER_MAP[DIFFICULTY_ORDER[currentDiffIndex + 1]]
+    : undefined;
 
   const handleNextDifficulty = () => {
     if (hasNextDifficulty) {
@@ -542,6 +551,7 @@ export default function App() {
         onPlayAgain={handlePlayAgainLevel1}
         onNextDifficulty={handleNextDifficulty}
         hasNextDifficulty={hasNextDifficulty}
+        nextLevelNumber={nextLevelNumber}
         onOpenTitle={handleOpenTitle}
       />
 

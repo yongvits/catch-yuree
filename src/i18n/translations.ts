@@ -31,7 +31,7 @@ export interface TranslationStrings {
   victoryAccuracySub: string;
   victoryNewBest: string;
   victoryPlayAgain: string;
-  victoryNextDiff: string;
+  victoryNextDiff: (level: number) => string;
   victorySecUnit: string;
   settingsTitle: string;
   settingsSelectPopulation: string;
@@ -122,7 +122,7 @@ export const translations: Record<Language, TranslationStrings> = {
     victoryAccuracySub: 'Hit Rate',
     victoryNewBest: 'NEW BEST!',
     victoryPlayAgain: 'Play Again (Level 1)',
-    victoryNextDiff: 'Next Level',
+    victoryNextDiff: (level: number) => `Next Level (Level ${level})`,
     victorySecUnit: 's',
     settingsTitle: 'Game Settings & Difficulty',
     settingsSelectPopulation: 'Weevil Population in Sack',
@@ -222,7 +222,7 @@ export const translations: Record<Language, TranslationStrings> = {
     victoryAccuracySub: 'แตะโดน',
     victoryNewBest: 'สถิติใหม่!',
     victoryPlayAgain: 'เล่นใหม่ (ด่าน 1)',
-    victoryNextDiff: 'ด่านถัดไป',
+    victoryNextDiff: (level: number) => `ด่านถัดไป (ด่าน ${level})`,
     victorySecUnit: 'วิ',
     settingsTitle: 'ตั้งค่าระดับความยากและระบบเกม',
     settingsSelectPopulation: 'เลือกระดับจำนวนมอดในกระสอบ',

@@ -17,6 +17,7 @@ interface VictoryModalProps {
   onPlayAgain: () => void;
   onNextDifficulty?: () => void;
   hasNextDifficulty?: boolean;
+  nextLevelNumber?: number;
   onOpenTitle?: () => void;
 }
 
@@ -34,6 +35,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
   onPlayAgain,
   onNextDifficulty,
   hasNextDifficulty,
+  nextLevelNumber,
   onOpenTitle,
 }) => {
   const [playerName, setPlayerName] = useState('');
@@ -213,7 +215,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
               onClick={onNextDifficulty}
               className="w-full min-h-[44px] flex items-center justify-center bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 font-bold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 active:scale-95 text-xs md:text-sm text-white border border-emerald-400/30 whitespace-nowrap cursor-pointer"
             >
-              <span>{t.victoryNextDiff}</span>
+              <span>{t.victoryNextDiff(nextLevelNumber ?? 2)}</span>
             </button>
           )}
         </div>
